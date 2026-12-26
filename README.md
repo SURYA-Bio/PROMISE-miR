@@ -4,17 +4,41 @@ PROMISE-miR ranks human miRNAs by how much of a transcriptional program they are
 
 We developed and applied it to therapeutic resistance: parental versus drug-resistant cancer cells. The same workflow applies to other two-state comparisons in cancer, such as tumour versus normal or primary versus metastatic, by changing the group labels. We have not evaluated those settings. The score is a hypothesis-generating index; it does not by itself show target engagement, reversal of the resistant state or a therapeutic effect.
 
-## New in v2.0
+## Quick start
 
-After saving the primary ranking, PROMISE-miR compares it with two simple rankings and measures how ranks change when two scoring choices are varied individually. These diagnostics leave the production weights, eligibility rules, scores, rankings and matched null unchanged.
+**1. Install R 4.4.2 and Bioconductor 3.20**, then restore the package versions used for the published runs. Run this from the code folder:
 
-A standard run generates the individual S9 plots automatically for the study being analysed. The project's `results/6_figures/5_robustness/comparison/` folder contains the panels as separate 600 dpi PNGs with vector PDF copies. The comparison is always within one study: PROMISE-miR is placed next to a target-count ranking and a hypergeometric enrichment ranking of the same eligible miRNAs, and two scoring components are removed in turn. No other project is read. To regenerate just these panels from a completed project, run this command from the code folder and choose an unused output directory.
-
-```sh
-Rscript tools/run_diagnostics.R S9_run PDAC=/path/to/PDAC --mode=comparison
+```r
+install.packages("renv")
+library_dir <- file.path(getwd(), "release-library")
+dir.create(library_dir, showWarnings = FALSE)
+renv::restore(project = getwd(), library = library_dir, prompt = FALSE)
 ```
 
-Look under `S9_run/comparison/figures/` and `S9_run/comparison/tables/`. The [diagnostics guide](DIAGNOSTICS.md) explains each panel, study selection, sensitivity analyses and interpretation.
+**2. Check the installation.** This needs no project folder, no data and no databases, and takes about a minute:
+
+```bash
+Rscript tests/run_all_tests.R
+```
+
+Expect `9 of 9 test files passed`. If a file fails on a missing package, install it and run again; the package list is under [Tests and verification](#tests-and-verification).
+
+**3. Create a project folder** using the layout under [Inputs](#inputs). The code folder and the project folder are separate — the pipeline never writes into its own folder.
+
+**4. Put your two required files in `data/`**: a gene-by-sample count matrix and a sample table. [Inputs](#inputs) shows exactly what both look like.
+
+**5. Download the miRNA-target resources into `databases/`.** miRTarBase is required, miRDB is strongly recommended. Both are free but need registration.
+
+**6. Run it**, naming the project folder and the two group labels exactly as they appear in your metadata:
+
+```bash
+Rscript run_PROMISE_miR.R --project-dir /path/to/My_PROMISE_Project \
+  --group-a parental --group-b resistant
+```
+
+Then open `results/README_results_guide.md`, then `results/1_key_results/`.
+
+There is no bundled example dataset, because the target databases are licensed separately and cannot be redistributed here. Step 2 is the installation check that an example dataset would otherwise provide.
 
 ## What you get
 
@@ -31,6 +55,7 @@ A miRNA high in both columns covers the program and does so specifically. A miRN
 
 - R 4.4.2 and Bioconductor 3.20 (the versions used for the published runs; `renv.lock` lists every package version).
 - Human data only. The target resources are human (hsa) records.
+- At least two samples per group; three or more is strongly preferred, and the published runs use three. Optional modules with higher thresholds are skipped automatically and do not affect the ranking: exploratory pathway-level machine learning needs 6 samples in total and 2 per group, and nested leave-one-out cross-validation needs 12 in total.
 - Run time is about 25 minutes per dataset on a laptop, of which the matched null takes 8–10 minutes.
 
 To install the exact package versions into a separate library:
@@ -46,15 +71,54 @@ renv::restore(project = getwd(), library = library_dir, prompt = FALSE)
 
 ```
 My_PROMISE_Project/
-  data/        count_matrix.csv, sample_metadata.csv          required
-               mirna_count_matrix.csv, mirna_sample_metadata.csv  optional (matched miRNA-seq)
-  databases/   miRTarBase human MTI file (required), miRDB v6.0 (recommended),
-               mature.fa, DepMap files (optional)
-  results/     created by the run
+  data/
+    count_matrix.csv                           required
+    sample_metadata.csv                        required
+    mirna_count_matrix.csv                     optional (matched miRNA-seq)
+    mirna_sample_metadata.csv                  optional
+  databases/
+    mirna/
+      hsa_MTI.csv                              required     (miRTarBase)
+      mature.fa                                optional     (miRBase)
+      mirdb/
+        miRDB_v6.0_prediction_result.txt.gz    recommended  (miRDB)
+    depmap/
+      CRISPRGeneEffect.csv                     optional
+      Model.csv                                optional
+      CRISPRInferredCommonEssentials.csv       optional
+  results/                                     created by the run
 ```
 
-- `count_matrix.csv`: first column is the gene identifier (SYMBOL, ENSEMBL or ENTREZ), then one column of raw counts per sample.
-- `sample_metadata.csv`: columns `sample` and `group`. Optional columns are `include`, `batch`, `cell_line` and `patient_id`.
+This is the layout the default file names expect: `--mirtarbase-file` defaults to `mirna/hsa_MTI.csv`, so the miRTarBase file must sit in `databases/mirna/`. If you would rather keep `databases/` flat, pass the bare name instead (`--mirtarbase-file hsa_MTI.csv`). A bare name is searched for in `databases/`, `databases/mirna/`, `databases/mirna/mirdb/` and `databases/depmap/`, so it works with either layout.
+
+### What the two required files look like
+
+`data/count_matrix.csv` — the gene identifier in the first column, then one column of raw counts per sample:
+
+```
+gene,PAR_1,PAR_2,PAR_3,RES_1,RES_2,RES_3
+TP53,1842,1766,1903,1211,1174,1298
+CDKN1A,933,1012,897,2451,2388,2502
+ABCB1,12,9,15,874,912,803
+```
+
+`data/sample_metadata.csv` — one row per sample:
+
+```
+sample,group
+PAR_1,parental
+PAR_2,parental
+PAR_3,parental
+RES_1,resistant
+RES_2,resistant
+RES_3,resistant
+```
+
+**The values in `sample` must match the count-matrix column names exactly, including case.** If they cannot — for example when the matrix uses GEO accessions — add a `count_matrix_column_name` column to the metadata giving the matching column for each sample.
+
+- `count_matrix.csv`: the first column is the gene identifier; tell the pipeline which kind it is with `--gene-id-type` (`SYMBOL`, `ENSEMBL` or `ENTREZ`). Use raw integer counts with `--data-type counts` (DESeq2), or processed values with `--data-type normalized` (limma).
+- `sample_metadata.csv`: `sample` and `group` are required. Optional columns are `include` (set to `FALSE` to drop a sample without deleting the row), `batch`, `cell_line`, `patient_id` and `count_matrix_column_name`. `batch`, `cell_line` and `patient_id` can be used as model covariates.
+- The miRNA files, when present, follow the same layout, with the mature miRNA name in the first column.
 - Downloads:
   - miRTarBase: https://mirtarbase.cuhk.edu.cn/ (human MTI file).
   - miRDB: https://mirdb.org/download.html.
@@ -166,6 +230,18 @@ The tests need no Bioconductor packages, only these from CRAN: `dplyr`, `tibble`
 
 These are unit tests of the helpers, the evidence classifier, the degree-matched null, the ranking diagnostics and the output registry. There is no end-to-end integration test: the DE, enrichment, TF-activity and figure modules are covered only by running the pipeline on real data.
 
+## If a run stops
+
+| What you see | What it means |
+|---|---|
+| `GROUP_A and GROUP_B must both exist in metadata group column` — the message lists the groups it did find | `--group-a` / `--group-b` do not match the `group` values in your metadata. Matching is case-sensitive. |
+| `Metadata must contain sample column` or `Metadata must contain group column` | The metadata header is missing one of the two required column names. |
+| `Expression matrix should have one gene column and at least two sample columns` | The count matrix was read as one column, usually because a semicolon- or tab-separated file was saved with a `.csv` extension. |
+| A missing-package error from `library()` or `requireNamespace()` | Restore the lockfile (Quick start step 1). The pipeline also tries to install missing packages itself; `--install-missing-packages FALSE` turns that off. |
+| Very few genes survive, or almost nothing is significant | Check that `--gene-id-type` matches your first column. A mismatch loses most genes when the target database is joined. `7_run_record/` records the identifier QC for the run. |
+| The miRTarBase file is reported as missing at startup | See the folder-layout note under [Inputs](#inputs). |
+| An empty primary ranking, with the run otherwise completing normally | A valid result, not a failure: no miRNA passed the eligibility rules. The run log and `miRNA_reversal_run_summary.csv` record which filter removed them. |
+
 ## Code layout
 
 | File | What it does |
@@ -213,6 +289,18 @@ With the tiers flattened, the specificity test asks only whether a miRNA targets
 - The coverage rank correlates strongly with the number of targets a miRNA has. The S9 comparison quantifies this against a target-count ranking on the same data; read it before interpreting any individual rank.
 - The specificity test uses a linear surrogate for the ranking statistic, not the ranking statistic itself (see The matched null in brief).
 - Only two datasets have been run with this code, both parental versus drug-resistant cell models. The two-state design is general, but no non-resistance comparison has been evaluated.
+
+## New in v2.0
+
+After saving the primary ranking, PROMISE-miR compares it with two simple rankings and measures how ranks change when two scoring choices are varied individually. These diagnostics leave the production weights, eligibility rules, scores, rankings and matched null unchanged.
+
+A standard run generates the individual S9 plots automatically for the study being analysed. The project's `results/6_figures/5_robustness/comparison/` folder contains the panels as separate 600 dpi PNGs with vector PDF copies. The comparison is always within one study: PROMISE-miR is placed next to a target-count ranking and a hypergeometric enrichment ranking of the same eligible miRNAs, and two scoring components are removed in turn. No other project is read. To regenerate just these panels from a completed project, run this command from the code folder and choose an unused output directory.
+
+```sh
+Rscript tools/run_diagnostics.R S9_run PDAC=/path/to/PDAC --mode=comparison
+```
+
+Look under `S9_run/comparison/figures/` and `S9_run/comparison/tables/`. The [diagnostics guide](DIAGNOSTICS.md) explains each panel, study selection, sensitivity analyses and interpretation.
 
 ## Version history
 

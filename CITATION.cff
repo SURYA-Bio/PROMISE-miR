@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use PROMISE-miR, please cite the software as below."
-title: "PROMISE-miR: an interpretable, context-aware framework for prioritising miRNAs predicted to modulate cancer-associated molecular state transitions"
+title: "PROMISE-miR: an interpretable framework for prioritizing microRNAs to oppose transcriptional programs associated with cancer cell state"
 abstract: >-
   PROMISE-miR ranks human miRNAs by how much of a state-associated
-  transcriptional program their validated and predicted targets are predicted to
-  repress, for a user-defined two-state comparison of RNA-seq samples. It
-  reports a coverage ranking alongside a degree-matched permutation test of
-  targeting specificity. The score is a hypothesis-generating index and does not
-  by itself demonstrate target engagement, state reversal or therapeutic effect.
+  transcriptional program their validated and predicted targets cover, for a
+  user-defined two-state comparison of RNA-seq samples. It reports a coverage
+  ranking alongside a degree-matched permutation test of targeting specificity.
+  The score is a hypothesis-generating index and does not by itself demonstrate
+  target engagement, state reversal or therapeutic effect.
 type: software
 license: MIT
 version: 2.0.1
@@ -17,12 +17,40 @@ authors:
     given-names: Amartya
     orcid: "https://orcid.org/0009-0006-7546-942X"
     email: amartya.pal@stonybrook.edu
-    affiliation: "Department of Molecular and Cellular Biology, Stony Brook University, Stony Brook, NY, USA"
+    affiliation: "Stony Brook University, Stony Brook, NY, USA"
 keywords:
   - microRNA
   - miRNA therapeutics
   - drug resistance
   - transcriptomics
   - gene set enrichment
-  - candidate prioritisation
+  - candidate prioritization
   - R
+
+# ---------------------------------------------------------------------------
+# AFTER THE ZENODO RELEASE
+# Add the concept (all-versions) DOI, which keeps resolving to the newest
+# release. Remove the "#" and paste your number:
+#
+# doi: "10.5281/zenodo.XXXXXXX"
+#
+# ---------------------------------------------------------------------------
+# WHEN THE PAPER IS PUBLISHED
+# Remove the "#" from every line of the block below and fill in the blanks.
+# GitHub and Zenodo will then offer the paper as the citation people should
+# use, while the software entry above still credits this code.
+#
+# preferred-citation:
+#   type: article
+#   title: "PROMISE-miR: an interpretable framework for prioritizing microRNAs to oppose transcriptional programs associated with cancer cell state"
+#   authors:
+#     - family-names: Pal
+#       given-names: Amartya
+#       orcid: "https://orcid.org/0009-0006-7546-942X"
+#     # add the remaining authors here, in author order
+#   journal: ""
+#   year:
+#   volume:
+#   start:
+#   doi: ""
+# ---------------------------------------------------------------------------
