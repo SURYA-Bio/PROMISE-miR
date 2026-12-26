@@ -1,5 +1,5 @@
 # PROMISE-miR v2.0.1
-
+doi: "10.5281/zenodo.25644176"
 PROMISE-miR ranks human miRNAs by how much of a transcriptional program they are predicted to repress. You compare two groups of RNA-seq samples: a reference state (group A) and the state you want to move cells out of (group B). The pipeline finds the gene programs enriched in group B. It then ranks miRNAs by how many of those program genes their validated and predicted targets cover, weighted by target evidence. The top of the ranking is a shortlist of miRNA mimics to test.
 
 We developed and applied it to therapeutic resistance: parental versus drug-resistant cancer cells. The same workflow applies to other two-state comparisons in cancer, such as tumour versus normal or primary versus metastatic, by changing the group labels. We have not evaluated those settings. The score is a hypothesis-generating index; it does not by itself show target engagement, reversal of the resistant state or a therapeutic effect.
