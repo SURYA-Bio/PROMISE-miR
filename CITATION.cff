@@ -32,7 +32,7 @@ keywords:
 # Add the concept (all-versions) DOI, which keeps resolving to the newest
 # release. Remove the "#" and paste your number:
 #
-# doi: "10.5281/zenodo.XXXXXXX"
+doi: "10.5281/zenodo.25644176"
 #
 # ---------------------------------------------------------------------------
 # WHEN THE PAPER IS PUBLISHED
