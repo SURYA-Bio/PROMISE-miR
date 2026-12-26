@@ -1,0 +1,21 @@
+# PROMISE-miR settings for the CRC_New analysis (colorectal, parental vs resistant).
+# Run:  Rscript run_PROMISE_miR.R --args-file config/CRC_New.args
+#
+# Set --project-dir to your copy of the project folder. Every other path here is
+# relative to it: data files resolve under <project-dir>/data/ and database
+# files under <project-dir>/databases/ (see .promise_resolve_path in
+# R/00_paths_and_outputs.R). Nothing else needs editing.
+--project-dir=/path/to/CRC_New
+--dataset-id=CRC_New
+--group-a=parental
+--group-b=resistant
+--objective=reverse_B
+--data-type=counts
+--gene-id-type=SYMBOL
+--count-file=count_matrix.csv
+--metadata-file=sample_metadata.csv
+--mirna-count-file=mirna_count_matrix.csv
+--mirna-metadata-file=mirna_sample_metadata.csv
+--use-mirna-data=auto
+--mirtarbase-file=mirna/hsa_MTI.csv
+--mirdb-file=mirna/mirdb/miRDB_v6.0_prediction_result.txt.gz

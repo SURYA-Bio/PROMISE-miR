@@ -1,0 +1,34 @@
+# R session state. A 392 MB .RData in the code folder is how a broken test
+# appeared to pass: the stale globals it restored hid a missing dependency.
+.RData
+.RData*
+.RDataTmp*
+.Rhistory
+.Rapp.history
+*.Rproj.user/
+.Rproj.user/
+*.Rproj
+
+# Analysis projects and results. Runs belong in a project folder, never here.
+results/
+results_previous_*/
+*_run/
+S9_run/
+
+# Third-party databases are licensed separately and are not redistributed.
+databases/
+*.rds
+*.RDS
+
+# renv private library (renv.lock is tracked, the library is not)
+renv/library/
+renv/local/
+renv/staging/
+renv/python/
+renv/sandbox/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*~
+*.swp

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use PROMISE-miR, please cite the software as below."
+title: "PROMISE-miR: an interpretable, context-aware framework for prioritising miRNAs predicted to modulate cancer-associated molecular state transitions"
+abstract: >-
+  PROMISE-miR ranks human miRNAs by how much of a state-associated
+  transcriptional program their validated and predicted targets are predicted to
+  repress, for a user-defined two-state comparison of RNA-seq samples. It
+  reports a coverage ranking alongside a degree-matched permutation test of
+  targeting specificity. The score is a hypothesis-generating index and does not
+  by itself demonstrate target engagement, state reversal or therapeutic effect.
+type: software
+license: MIT
+version: 2.0.1
+repository-code: "https://github.com/SURYA-Bio/PROMISE-miR"
+authors:
+  - family-names: Pal
+    given-names: Amartya
+    orcid: "https://orcid.org/0009-0006-7546-942X"
+    email: amartya.pal@stonybrook.edu
+    affiliation: "Department of Molecular and Cellular Biology, Stony Brook University, Stony Brook, NY, USA"
+keywords:
+  - microRNA
+  - miRNA therapeutics
+  - drug resistance
+  - transcriptomics
+  - gene set enrichment
+  - candidate prioritisation
+  - R

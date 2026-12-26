@@ -1,0 +1,20 @@
+# PROMISE-miR settings for the PDAC analysis (pancreatic, parental vs
+# gemcitabine-resistant). No miRNA-seq files are given, so --use-mirna-data=auto
+# runs without the miRNA expression-loss axis.
+# Run:  Rscript run_PROMISE_miR.R --args-file config/PDAC.args
+#
+# Set --project-dir to your copy of the project folder. Every other path here is
+# relative to it: data files resolve under <project-dir>/data/ and database
+# files under <project-dir>/databases/.
+--project-dir=/path/to/PDAC
+--dataset-id=PDAC
+--group-a=parental
+--group-b=resistant
+--objective=reverse_B
+--data-type=counts
+--gene-id-type=SYMBOL
+--count-file=count_matrix.csv
+--metadata-file=sample_metadata_cleaned.csv
+--use-mirna-data=auto
+--mirtarbase-file=mirna/hsa_MTI.csv
+--mirdb-file=mirna/miRDB_v6.0_prediction_result.txt.gz

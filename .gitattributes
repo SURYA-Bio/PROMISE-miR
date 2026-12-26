@@ -1,0 +1,8 @@
+# The repository currently mixes CRLF (run_PROMISE_miR.R, tests/run_tests.R)
+# and LF. Normalise text to LF in the repository so diffs stay readable.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.gz binary
+*.xlsx binary
+*.rds binary
